@@ -1,0 +1,38 @@
+# cargo-deny supply-chain gate (org #9 wave 3, org #5's rung) — the
+# turnkey adoption: the org's reusable workflow with the SHARED DEFAULT
+# policy, unmodified.
+#
+# Why no `config` input (no in-tree deny.toml): the 2026-12-29 wave-3
+# census (cargo-deny 0.21.0, --all-features, freshly-resolved tree)
+# found this repo CLEAN on all four sections — advisories ok (zero
+# RUSTSEC, zero yanked pins), bans ok (zero wildcards: every dep spec
+# carries a version), licenses ok (exactly covered by the shared
+# allowlist), sources ok (crates.io only). A tracked exception file
+# with zero exceptions would be dead config; the register's standing
+# "no deny arm" note (org #10 class-1 round) closes with this job.
+#
+# No `submodules` input: no path dep resolves through a submodule.
+#
+# FAIL-CLOSED contract (the reusable workflow's): any
+# advisory/ban/license/source violation fails the job; an unrun gate
+# is a vacuous pass — this job runs on every push to main and every PR.
+name: cargo-deny Supply-Chain Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# The reusable workflow declares no concurrency group of its own, so
+# this caller owns one without deadlock risk (the kani-matrix @v2
+# lesson: never duplicate the callee's group name).
+concurrency:
+  group: deny-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deny:
+    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v5

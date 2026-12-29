@@ -5,6 +5,32 @@ from AGENTS.md + this file alone). Reconstructed 2026-12-29 from the
 commit record — the repo landed its first two rounds before this
 register existed (the org#10 class-1 docs-drift finding).
 
+## 2026-12-29 — org #9 wave 3: the dependency versions sweep (clean bill + the deny gate)
+
+The Epic B-deferred sweep round (org
+[#9](https://github.com/smgglrs-ai/org/issues/9), round 2/7's freshness
+skip discharged; baseline v0.1.2 `cfd9102`). Census first (cargo-deny
+0.21.0, org shared default policy @ v5, --all-features,
+freshly-resolved tree): **clean on all four sections** — advisories ok
+(zero RUSTSEC, zero yanked pins), bans ok (zero wildcards — every dep
+spec already carried a version), licenses ok (exactly covered by the
+shared allowlist), sources ok (crates.io only; the known syn/windows
+duplicates are warn-class, locked in by the reqwest/tokio stacks per
+the shared default's own note). **Zero upgrade commits exist to make**
+— the fix-not-ignore rule has nothing to fix and nothing to ignore.
+
+The round's deliverable is therefore the gate itself:
+`.github/workflows/deny.yml` adopts the org's reusable workflow
+(`smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v5`) with the
+SHARED DEFAULT policy unmodified — no in-tree deny.toml, because a
+tracked-exception file with zero exceptions is dead config. This
+closes the org #10 class-1 round's recorded standing item ("the
+cargo-deny gate is not yet adopted here"). First green run: the push's
+own CI (run number in the org #9 round comment).
+
+Battery (fresh this round): 49/0 tests green, fmt clean, clippy
+`-D warnings` clean on all targets.
+
 ## 2026-12-29 — the org #10 class-1 quality round (clean bill + docs)
 
 The code-quality debt round (org [#10](https://github.com/smgglrs-ai/org/issues/10),
