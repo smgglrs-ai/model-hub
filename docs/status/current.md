@@ -5,6 +5,58 @@ from AGENTS.md + this file alone). Reconstructed 2026-12-29 from the
 commit record — the repo landed its first two rounds before this
 register existed (the org#10 class-1 docs-drift finding).
 
+## 2026-12-29 — the NemoChonk-Flash staging round: resumable pulls, the published-manifest verify, and the `hubpull` CLI (v0.1.3)
+
+The crate's first big-real-model exercise (the Mistral Flash 422B
+staging for
+[tempura #53](https://github.com/smgglrs-ai/tempura/issues/53)) — and
+the exercise rewrote the pull story for hours-class downloads, because
+the cache path cannot take them:
+
+- `ModelHub::pull` streams through a `tempfile::NamedTempFile` (tmpfs
+  by default) and then COPIES into the content-addressed cache — for a
+  20 GB shard that is one tmpfs write plus one disk copy of the same
+  20 GB. Recorded as the standing friction: big-model pulls need a
+  direct-to-destination path, which the crate lacked.
+- The HF transport's `pull_to_file` removed partials on failure and
+  had no Range support — one transient error in a 40-minute shard
+  download restarted it from zero.
+- Digest pinning (`@sha256:` on `ModelUri`) verified only inside the
+  cache path; nothing verified a direct-pulled file against the
+  registry.
+
+The round lands, all additive (v0.1.2's `pull_to_file` contract —
+pinned by tempura's golden suite — is untouched):
+
+- `HuggingFaceTransport::pull_to_file_resumable` — resumes from a
+  partial via `Range: bytes=N-`, appends on 206 (offset-checked
+  against `Content-Range`), truncates+restarts on a range-ignoring
+  200, treats a short body as an error while KEEPING the partial.
+- `HuggingFaceTransport::list_files` + `RepoFile` — the registry's
+  published manifest (sizes + LFS SHA-256) via the tree API,
+  paginated. The verify ground truth is the registry's own manifest,
+  never a locally computed reference.
+- `hubpull` (src/bin) — `manifest` / `pull` / `verify`. Pull is
+  idempotent (verified files skip), resumes partials (a
+  smaller-than-manifest file is an interrupted download's partial —
+  resumed, never discarded; only a failing complete file or an
+  oversized file is removed), enforces a `--min-free-gb` disk floor
+  (default 50), retries with backoff, and fail-closes every file on
+  size then SHA-256. Non-LFS files get an honest "no published digest"
+  warning (size-checked only).
+- `fs4` dep (free-space checks) — the only dependency addition.
+
+Battery: 56/56 (7 new wiremock tests: resume-append,
+range-ignored-restart, from-scratch, keep-partial-on-short-body,
+wrong-offset-refusal, tree parsing, pagination), fmt clean, clippy
+`-D warnings` clean. Real-wire proof (not wiremock): a seeded 10 MB
+partial of the Flash repo's `tekken.json` resumed to complete and
+matched the published LFS digest `27aeaa4a…`.
+
+The staging itself (what the CLI was built for): the Flash official
+checkpoint + MXFP4_MOE GGUF onto fishtank `/data/models/nemochonk-flash/`
+— recorded on tempura #53.
+
 ## 2026-12-29 — org #9 wave 3: the dependency versions sweep (clean bill + the deny gate)
 
 The Epic B-deferred sweep round (org
