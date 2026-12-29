@@ -10,7 +10,7 @@ use crate::HubError;
 use std::fmt;
 
 /// Which registry a model comes from.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Registry {
     /// Ollama model registry.
     Ollama,
@@ -253,6 +253,7 @@ mod kani_proofs {
         let uri = ModelUri {
             registry,
             path: "a/b:c".to_string(),
+            digest: None,
         };
         let key = uri.cache_key();
         assert!(!key.contains('/'));
@@ -265,6 +266,7 @@ mod kani_proofs {
         let uri = ModelUri {
             registry: registry.clone(),
             path: "test/path".to_string(),
+            digest: None,
         };
         let displayed = uri.to_string();
         let parsed = ModelUri::parse(&displayed).unwrap();
@@ -280,10 +282,12 @@ mod kani_proofs {
         let u1 = ModelUri {
             registry: r1,
             path: "same/path".to_string(),
+            digest: None,
         };
         let u2 = ModelUri {
             registry: r2,
             path: "same/path".to_string(),
+            digest: None,
         };
         assert_ne!(u1.cache_key(), u2.cache_key());
     }
