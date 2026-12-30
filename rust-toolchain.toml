@@ -1,0 +1,8 @@
+# Toolchain floor — the 2026-12-30 org ruling (org #9: "align on most
+# recent stable across the org"): rustc 1.101.0 (4fe83d837, 2026-12-22).
+# This file pins the build/test toolchain register ONLY. Cargo.toml's
+# rust-version = "1.98" is the consumer-facing MSRV and is deliberately
+# untouched — the toolchain floor and the MSRV are separate registers.
+[toolchain]
+channel = "1.101.0"
+components = ["clippy", "rustfmt"]
