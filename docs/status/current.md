@@ -5,6 +5,42 @@ from AGENTS.md + this file alone). Reconstructed 2026-12-29 from the
 commit record — the repo landed its first two rounds before this
 register existed (the org#10 class-1 docs-drift finding).
 
+## 2026-12-30 — org #9: the toolchain-alignment round (the 2026-12-30 rulings — the floor pinned at 1.101.0, zero version churn)
+
+The org-wide toolchain ruling, executed for this repo (board record:
+[org #9 comment](https://github.com/smgglrs-ai/org/issues/9#issuecomment-8213770778)).
+Two rulings, two registers kept straight:
+
+- **The floor (ruling 1, "align on most recent stable across the
+  org"): rustc 1.101.0 (4fe83d837, 2026-12-22) is now pinned both
+  locally and in CI.** `rust-toolchain.toml` (new, `c05c994`): channel
+  1.101.0 + clippy/rustfmt — the rustup shim resolves it from the repo
+  root (plain PATH cargo is Fedora 1.100.0 and ignores toolchain files;
+  the battery runs via `~/.cargo/bin/cargo`). ci.yml's
+  dtolnay/rust-toolchain@stable step gains `toolchain: 1.101.0`
+  (`d122337`) — zero CI behavior change, hardening only: @stable has
+  resolved 1.101.0 on runners since 2026-12-22. The deny gate delegates
+  to the org's reusable cargo-deny.yml@v5 — no in-tree toolchain step to
+  pin.
+- **The MSRV stays 1.98: `rust-version` in Cargo.toml is the
+  consumer-facing MSRV and is deliberately untouched** — the ruling
+  pins the build/test toolchain, NOT the MSRV; consumers on ≥ 1.98 keep
+  building against the tag.
+- **Zero version churn (ruling 2, "adopt v0.1.3 across the org"): no
+  re-tag, no version/dependency changes.** Verified `v0.1.3^{commit}`
+  == a1a5d26 == the round's base, so the consumers' pin target carries
+  the full v0.1.3 surface; this round's two commits are
+  toolchain-pin-only with no consumer-visible change (and
+  rust-toolchain.toml is inert in a git-dependency checkout anyway —
+  rustup reads it only for invocations inside this dir).
+
+Battery under 1.101.0: fmt clean; clippy --all-targets -D warnings
+clean; tests 56/0 green (the wiremock Tier-0 battery — 56, not the
+round mandate's expected 49: that was the v0.1.2-era count, superseded
+by v0.1.3's +7). Green CI on the push: run 52703763760 (ci — the log
+confirms the runner installed 1.101.0 from the pin) + 52703764639
+(deny).
+
 ## 2026-12-29 — the NemoChonk-Flash staging round: resumable pulls, the published-manifest verify, and the `hubpull` CLI (v0.1.3)
 
 The crate's first big-real-model exercise (the Mistral Flash 422B
