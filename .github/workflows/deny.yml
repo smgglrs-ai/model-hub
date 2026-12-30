@@ -12,6 +12,12 @@
 # "no deny arm" note (org #10 class-1 round) closes with this job.
 #
 # No `submodules` input: no path dep resolves through a submodule.
+# No `rust-version` input: the v6 default (the org floor 1.101.0) is
+# already this repo's own rust-toolchain.toml pin, which takes
+# precedence in the container anyway; this repo's Cargo.toml
+# rust-version = "1.98" is the MSRV that made the 1.85.0 container
+# base a blocker class (org #10 R2) — v6 records the floor so an
+# unpinned caller can never hit it again.
 #
 # FAIL-CLOSED contract (the reusable workflow's): any
 # advisory/ban/license/source violation fails the job; an unrun gate
@@ -35,4 +41,4 @@ concurrency:
 
 jobs:
   deny:
-    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v5
+    uses: smgglrs-ai/.github/.github/workflows/cargo-deny.yml@v6
