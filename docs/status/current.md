@@ -5,6 +5,23 @@ from AGENTS.md + this file alone). Reconstructed 2026-12-29 from the
 commit record — the repo landed its first two rounds before this
 register existed (the org#10 class-1 docs-drift finding).
 
+## 2027-01-01 — org #10 fail-open audit: the actionlint trigger's .yaml seal (`9d8ccc0`)
+
+The wave-wide fail-open audit of the landed commit hooks (follow-up to
+noren's vacuous-green finding, org
+[#10](https://github.com/smgglrs-ai/org/issues/10)). One finding here:
+the actionlint arm's staging trigger grepped `.yml` only, so a workflow
+file named `.yaml` (an extension GitHub Actions accepts natively)
+silently skipped the arm — and with no actionlint step in ci.yml, that
+arm is this repo's ONLY workflow lint. Demonstrated in a scratch clone:
+a broken-CRON `probe.yaml` passed the landed hook rc=0. `9d8ccc0` widens
+the trigger to `.ya?ml` (the shape all nine sibling hooks already use):
+the same staging now fails with actionlint's finding, a valid `.yaml`
+passes, and the `.yml` path is byte-identical (gate-neutral on today's
+all-`.yml` tree). Everything else audited clean — fmt/clippy arms
+direct-propagate (`|| fail`, no wrapper), missing-tool messages
+verified live by PATH-shadowing (on org's hook, the audit's spot-check).
+
 ## 2027-01-01 — org #10 / practice 22: the commit-gate wiring round (.githooks/pre-commit + the debt pass, clean)
 
 The owner's 2027-01-01 tool-gating ruling executed for this repo (org
