@@ -5,6 +5,50 @@ from AGENTS.md + this file alone). Reconstructed 2026-12-29 from the
 commit record — the repo landed its first two rounds before this
 register existed (the org#10 class-1 docs-drift finding).
 
+## 2027-01-01 — org #10 / practice 22: the commit-gate wiring round (.githooks/pre-commit + the debt pass, clean)
+
+The owner's 2027-01-01 tool-gating ruling executed for this repo (org
+practice 22, landed at org@e8b7581 on smgglrs-ai/org main; board
+record: the org
+[#10](https://github.com/smgglrs-ai/org/issues/10) round comment).
+Every commit now passes the repo's lint set through a tracked
+`.githooks/pre-commit` — `git config core.hooksPath .githooks` is
+one-time clone setup; `--no-verify` is forbidden for agent commits.
+
+- **The gate set mirrors ci.yml exactly, never invented, never
+  weakened**: `cargo fmt --check` (always) and `cargo clippy
+  --all-targets -- -D warnings` (when staged files touch
+  `.rs`/`Cargo.toml`/`Cargo.lock`) — ci.yml's own two lint steps —
+  plus the ruling's actionlint arm (when `.github/workflows/*.yml`
+  are staged). cargo resolves through the rustup proxy so
+  rust-toolchain.toml's 1.101.0 pin — the same pin ci.yml's dtolnay
+  step carries — governs; plain PATH cargo on this machine is Fedora
+  1.100.0 and ignores toolchain files. ci.yml's `test` step (the
+  wiremock Tier-0 battery) stays ROUND-level per the Tier-0 rule
+  above — the commit gate is the lint class. Missing tools block
+  fail-closed with install one-liners (rustup; actionlint 1.7.7).
+- **Debt pass on the tree at `55c8bea` under the pinned 1.101.0:
+  clean bill.** fmt 0 sites; clippy `-D warnings` clean on all
+  targets; actionlint clean on ci.yml + deny.yml; battery 56/56
+  green; CI green at tip (runs 52743589339 + 52743590758). Zero
+  gate-set drift — no fix commits, matching the round's expectation.
+- **Negative controls (fail-closed evidence; throwaways torn down
+  via `git rm --cached` + `rm`, tree clean after each):** (a)
+  unformatted throwaway `.rs` staged -> commit blocked with fmt's
+  diff; (b) fmt-clean throwaway `.rs` with an unused variable ->
+  commit blocked with the clippy `-D warnings` diagnostic — the arm
+  demonstrably compiles + lints the staged target, not a cached
+  green; (c) this round's own commits landed through the hook
+  (fmt gate + staged-file scoping: the docs-only commits correctly
+  exercise fmt-only).
+- **One drift finding, fixed in its own per-class commit
+  (`d7db4af`)**: `55c8bea` (deny pin @v5 -> @v6) had landed without
+  its register entry — the retroactive entry directly below closes
+  the gap.
+
+Commits: `8ce7f5a` (hook + AGENTS.md setup rule), `d7db4af` (drift
+fix), this entry.
+
 ## 2026-12-30 — the deny-workflow pin bump @v5 -> @v6 (the container toolchain floor; retroactive entry)
 
 `55c8bea` landed this round without a register entry — found by the
