@@ -6,8 +6,10 @@
 # never invented, never weakened:
 #   fmt:    cargo fmt --check                          (ci.yml "fmt" step)
 #   clippy: cargo clippy --all-targets -- -D warnings  (ci.yml "clippy" step)
-#   actionlint: only when .github/workflows/*.yml are staged (the
-#               ruling's actionlint class; not a ci.yml step)
+#   actionlint: only when .github/workflows/*.yml or *.yaml are staged
+#               (GitHub accepts both extensions; a .yml-only trigger made
+#               a .yaml-named workflow skip this repo's only workflow lint
+#               — a vacuous pass, found by the org #10 fail-open audit)
 # ci.yml's "test" step (the wiremock Tier-0 battery) stays a
 # ROUND-level gate per this repo's AGENTS.md — the commit gate is the
 # lint class only.
@@ -50,7 +52,7 @@ else
     staged=$(git ls-files) # initial commit: everything is staged
 fi
 rust_staged=$(printf '%s\n' "$staged" | grep -Ec '\.rs$|(^|/)Cargo\.toml$|(^|/)Cargo\.lock$' || true)
-wf_staged=$(printf '%s\n' "$staged" | grep -Ec '^\.github/workflows/.*\.yml$' || true)
+wf_staged=$(printf '%s\n' "$staged" | grep -Ec '^\.github/workflows/.*\.ya?ml$' || true)
 
 # --- fmt (always — mirrors ci.yml "fmt") ---------------------------------------
 say "gate: cargo fmt --check"
@@ -72,7 +74,7 @@ if [ "$wf_staged" -gt 0 ]; then
     fi
     [ -n "$ACTIONLINT" ] || fail "actionlint not found (workflow files are staged). Install 1.7.7: curl -sL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz | tar xz -C ~/.local/bin actionlint"
     say "gate: actionlint"
-    "$ACTIONLINT" || fail "actionlint (staged .github/workflows/*.yml)"
+    "$ACTIONLINT" || fail "actionlint (staged .github/workflows/*.ya?ml)"
 fi
 
 say "gate set green (fmt + clippy mirroring ci.yml; actionlint class as staged)"
