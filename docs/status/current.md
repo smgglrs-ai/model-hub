@@ -5,6 +5,23 @@ from AGENTS.md + this file alone). Reconstructed 2026-12-29 from the
 commit record — the repo landed its first two rounds before this
 register existed (the org#10 class-1 docs-drift finding).
 
+## 2026-12-30 — the deny-workflow pin bump @v5 -> @v6 (the container toolchain floor; retroactive entry)
+
+`55c8bea` landed this round without a register entry — found by the
+2027-01-01 commit-gate round's debt pass and reconstructed here from
+the commit record (this register's own founding method). v6 of the
+org's reusable cargo-deny workflow forwards the toolchain floor
+(1.101.0) to the action's rust-version input: every EmbarkStudios
+action release builds its container FROM rust:1.85.0-alpine3.20, so an
+unpinned caller's cargo metadata resolved under rustc 1.85.0 — below
+this repo's rust-version = 1.98 MSRV, the blocker class tempura's
+in-tree gate recorded (org #10, issuecomment-8219684112). This repo's
+rust-toolchain.toml already pins 1.101.0 and takes precedence in the
+container, so the observable gate behavior was unchanged; the bump
+adopts the current shared revision deliberately and exercises v6 on
+the MSRV-defining graph. Green CI on the push: run 52743589339 (ci) +
+52743590758 (deny).
+
 ## 2026-12-30 — org #9: the toolchain-alignment round (the 2026-12-30 rulings — the floor pinned at 1.101.0, zero version churn)
 
 The org-wide toolchain ruling, executed for this repo (board record:
