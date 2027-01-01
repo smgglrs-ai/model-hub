@@ -34,4 +34,12 @@ Rules a future session must follow:
   skips.
 - `cargo kani`/cbmc NEVER runs on the laptop (org-wide ban); Kani
   debt burns down on fishtank under a memory cap.
+- **Commit gate (org practice 22, the 2027-01-01 ruling):** one-time
+  per clone: `git config core.hooksPath .githooks`. The tracked
+  `.githooks/pre-commit` mirrors ci.yml's lint arms — `cargo fmt
+  --check` always, `cargo clippy --all-targets -- -D warnings` when
+  Rust sources/manifests are staged, actionlint when workflow files
+  are — running cargo via the rustup proxy so the 1.101.0 pin
+  governs. `--no-verify` is forbidden for agent commits; the
+  `cargo test` battery stays round-level (the Tier-0 rule above).
 - Commits are signed (`git commit -s`); push per step.
